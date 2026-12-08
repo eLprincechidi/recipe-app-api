@@ -139,13 +139,15 @@ class BaseRecipeAttrViewSet(mixins.ListModelMixin,
             user=self.request.user
         ).order_by('-name').distinct()
 
+    def perform_create(self, serializer):
+        """Create a new object."""
+        serializer.save(user=self.request.user)
+
+
 class TagViewSet(BaseRecipeAttrViewSet):
     """Manage tags in the database."""
     queryset = Tag.objects.all()
     serializer_class = serializers.TagSerializer
-
-
-
 
 
 class IngredientViewSet(BaseRecipeAttrViewSet):
@@ -154,7 +156,8 @@ class IngredientViewSet(BaseRecipeAttrViewSet):
     serializer_class = serializers.IngredientSerializer
 
 
-
+    # def perform_create (self, serializer):
+    #     serializer.save(user=self.request.user)
 
 
 class RecipeImageUploadView(viewsets.ModelViewSet):
@@ -165,8 +168,4 @@ class RecipeImageUploadView(viewsets.ModelViewSet):
 
     def get_queryset(self):
         """Return objects for the current authenticated user only."""
-        return Recipe.objects.filter(user=self.request.user).order_by('-name').distinct()
-
-
-
-
+        return Recipe.objects.filter(user=self.request.user).order_by('-name')

@@ -17,38 +17,29 @@ from rest_framework import status
 
 from rest_framework.test import APIClient
 
-
-
-
 from core.models import (
     Recipe,
     Tag,
     Ingredient,
 )
 
-
-
-
 from recipe.serializers import RecipeSerializer
-
-
-
-
-
-
-
 
 RECIPES_URL = reverse('recipe:recipe-list')
 
-detail_url = lambda recipe_id: reverse('recipe:recipe-detail', args=[recipe_id])
+
+def detail_url(recipe_id):
+    """Return recipe detail URL."""
+    return reverse(
+        'recipe:recipe-detail',
+        args=[recipe_id]
+    )
+
 
 def image_upload_url(recipe_id):
 
     """Create and return URL for recipe image upload."""
     return reverse('recipe:recipe-upload-image', args=[recipe_id])
-
-
-
 
 
 def create_recipe(user, **params):
@@ -71,30 +62,23 @@ def create_recipe(user, **params):
 
     defaults.update(params)
 
-
-
     recipe = Recipe.objects.create(user=user, **defaults)
 
     return recipe
+
 
 def create_user(**params):
     """Create and return a new user."""
     return get_user_model().objects.create_user(**params)
 
 
-
-
 class PublicRecipeAPITests(TestCase):
 
     """Test unauthenticated API requests."""
 
-
-
     def setUp(self):
 
         self.client = APIClient()
-
-
 
     def test_auth_required(self):
 
@@ -102,26 +86,18 @@ class PublicRecipeAPITests(TestCase):
 
         res = self.client.get(RECIPES_URL)
 
-
-
         self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
-
-
-
 
 
 class PrivateRecipeApiTests(TestCase):
 
     """Test authenticated API requests."""
 
-
-
     def setUp(self):
 
         self.client = APIClient()
-        self.user = create_user(email='user@example.com', password='test123' )
+        self.user = create_user(email='user@example.com', password='test123')
         self.client.force_authenticate(self.user)
-
 
     def test_retrieve_recipes(self):
 
@@ -137,8 +113,6 @@ class PrivateRecipeApiTests(TestCase):
 
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         self.assertEqual(res.data, serializer.data)
-
-
 
     def test_recipe_list_limited_to_user(self):
 
@@ -156,7 +130,6 @@ class PrivateRecipeApiTests(TestCase):
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         self.assertEqual(res.data, serializer.data)
 
-
     def test_create_recipe(self):
         """Test creating a recipe."""
         payload = {
@@ -165,7 +138,6 @@ class PrivateRecipeApiTests(TestCase):
             'price': Decimal('5.99'),
         }
         res = self.client.post(RECIPES_URL, payload, format='json')
-
 
         self.assertEqual(res.status_code, status.HTTP_201_CREATED)
         recipe = Recipe.objects.get(id=res.data['id'])
@@ -210,7 +182,6 @@ class PrivateRecipeApiTests(TestCase):
         url = detail_url(recipe.id)
         res = self.client.put(url, payload, format='json')
 
-
         self.assertEqual(res.status_code, status.HTTP_200_OK)
 
         recipe.refresh_from_db()
@@ -230,9 +201,9 @@ class PrivateRecipeApiTests(TestCase):
         url = detail_url(recipe.id)
         res = self.client.patch(url, payload)
 
-
         recipe.refresh_from_db()
         self.assertEqual(recipe.user, self.user)
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
 
     def test_delete_recipe(self):
         """Test deleting a recipe successful."""
@@ -297,7 +268,6 @@ class PrivateRecipeApiTests(TestCase):
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         self.assertEqual(recipe.tags.count(), 0)
 
-
     def test_create_recipe_with_new_ingredients(self):
         """Test creating a recipe with new ingredients."""
         payload = {
@@ -328,7 +298,6 @@ class PrivateRecipeApiTests(TestCase):
                 user=self.user,
             ).exists()
             self.assertTrue(exists)
-
 
     def test_create_recipe_with_existing_ingredient(self):
         """Test creating a recipe with existing ingradients."""
@@ -365,7 +334,6 @@ class PrivateRecipeApiTests(TestCase):
         new_ingredient = Ingredient.objects.get(user=self.user, name='Pawpaw')
         self.assertIn(new_ingredient, recipe.ingredients.all())
 
-
     def test_update_assign_existing_ingredient(self):
         """Test assigning an existing ingredient when updating a recipe."""
         ingredient1 = Ingredient.objects.create(user=self.user, name='Pepper')
@@ -394,7 +362,6 @@ class PrivateRecipeApiTests(TestCase):
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         self.assertEqual(recipe.ingredients.count(), 0)
 
-
     def test_filter_recipes_by_tags(self):
         """Test returning recipes with specific tags."""
         r1 = create_recipe(user=self.user, title='Thai vegetable curry')
@@ -416,7 +383,6 @@ class PrivateRecipeApiTests(TestCase):
         self.assertIn(s2.data, res.data)
         self.assertNotIn(s3.data, res.data)
 
-
     def test_filter_recipes_by_ingredients(self):
         """Test returning recipes with specific ingredients."""
         r1 = create_recipe(user=self.user, title='Posh beans on toast')
@@ -437,8 +403,6 @@ class PrivateRecipeApiTests(TestCase):
         self.assertIn(s1.data, res.data)
         self.assertIn(s2.data, res.data)
         self.assertNotIn(s3.data, res.data)
-
-
 
 
 class RecipeImageUploadTests(TestCase):
@@ -471,7 +435,6 @@ class RecipeImageUploadTests(TestCase):
             self.recipe.refresh_from_db()
             self.assertIn('image', res.data)
             self.assertTrue(os.path.exists(self.recipe.image.path))
-
 
     def test_upload_image_bad_request(self):
         """Test uploading an invalid image."""

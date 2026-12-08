@@ -12,7 +12,7 @@ from rest_framework import status
 CREATE_USER_URL = reverse('user:create')
 TOKEN_URL = reverse('user:token')
 ME_URL = reverse('user:me')
-
+PROFILE_URL = reverse('user:profile')
 
 
 def create_user(**params):
@@ -32,6 +32,7 @@ class PublicUserApiTests(TestCase):
             'email': 'test@example.com',
             'password': 'testpass123',
             'name': 'Test Name',
+            'profile_image': 'http://example.com/profile.jpg',
         }
         res = self.client.post(CREATE_USER_URL, payload)
 
@@ -46,6 +47,7 @@ class PublicUserApiTests(TestCase):
             'email': 'test@example.com',
             'password': 'testpass123',
             'name': 'Test Name',
+            'profile_image': 'http://example.com/profile.jpg',
         }
         create_user(**payload)
         res = self.client.post(CREATE_USER_URL, payload)
@@ -58,6 +60,7 @@ class PublicUserApiTests(TestCase):
             'email': 'test@example.com',
             'password': 'pw',
             'name': 'Test name',
+            'profile_image': 'http://example.com/profile.jpg',
         }
         res = self.client.post(CREATE_USER_URL, payload)
 
@@ -73,6 +76,7 @@ class PublicUserApiTests(TestCase):
             'name': 'Test Name',
             'email': 'test@example.com',
             'password': 'test-user-password123',
+            'profile_image': 'http://example.com/profile.jpg',
         }
         create_user(**user_details)
         payload = {
@@ -89,6 +93,7 @@ class PublicUserApiTests(TestCase):
             'name': 'Test Name',
             'email': 'nonexistent@example.com',
             'password': 'test-user-badpassword',
+            'profile_image': 'http://example.com/profile.jpg',
         }
         create_user(**user_details)
         payload = {
@@ -105,6 +110,7 @@ class PublicUserApiTests(TestCase):
             'name': 'Test Name',
             'email': 'nonexistent@example.com',
             'password': '',
+            'profile_image': 'http://example.com/profile.jpg',
         }
         create_user(**user_details)
         payload = {
@@ -115,19 +121,20 @@ class PublicUserApiTests(TestCase):
         self.assertNotIn('token', res.data)
         self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
 
-
     def test_retrieve_user_unauthorized(self):
         """Test authentication is required for users."""
         res = self.client.get(ME_URL)
         self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
 
+
 class PrivateUserApiTests(TestCase):
     """Test API requests that require authentication."""
     def setUp(self):
         self.user = create_user(
-            'email': 'test@example.com',
-            'password': 'testpass123',
-            'name': 'Test Name',
+            email='test@example.com',
+            password='testpass123',
+            name='Test Name',
+            profile_image='http://example.com/profile.jpg',
         )
         self.client = APIClient()
         self.client.force_authenticate(user=self.user)
@@ -140,6 +147,7 @@ class PrivateUserApiTests(TestCase):
         self.assertEqual(res.data, {
             'name': self.user.name,
             'email': self.user.email,
+            'profile_image': self.user.profile_image,
         })
 
     def test_post_me_not_allowed(self):
@@ -149,14 +157,23 @@ class PrivateUserApiTests(TestCase):
 
     def test_update_user_profile(self):
         """Test updating the user profile for authenticated user."""
-        payload = {
+        payload = ({
             'name': 'Updated Name',
             'password': 'newpassword123',
             'email': 'self.user.email',
-        }
+            'profile_image': 'http://example.com/updated_profile.jpg',
+        })
+
         res = self.client.patch(ME_URL, payload)
         self.user.refresh_from_db()
         self.assertEqual(self.user.name, payload['name'])
         self.assertTrue(self.user.check_password(payload['password']))
         self.assertEqual(res.status_code, status.HTTP_200_OK)
 
+
+    def test_retrieve_profile_image(self):
+        """Test retrieving profile image for logged in user."""
+        res = self.client.get(PROFILE_URL)
+
+        self.assertIn('profile_image', res.data)
+        self.assertEqual(res.status_code, status.HTTP_200_OK)

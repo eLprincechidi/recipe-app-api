@@ -32,7 +32,7 @@ RUN python -m venv /py && \
     mkdir -p /vol/web/static && \
     chown -R django-user:django-user /vol && \
     chmod -R 755 /vol && \
-    chmod  -R +x /scripts
+    chmod +x /scripts/run.sh
 
 ENV PATH="/scripts:/py/bin:$PATH"
 

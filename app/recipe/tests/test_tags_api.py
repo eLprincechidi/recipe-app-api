@@ -16,11 +16,14 @@ from core.models import (
 
 from recipe.serializers import TagSerializer
 
+
 def detail_url(tag_id):
     """Return tag detail URL."""
     return reverse('recipe:tag-detail', args=[tag_id])
 
+
 TAGS_URL = reverse('recipe:tag-list')
+
 
 def create_user(email='user@example.com', password='testpass123'):
     """Create and return a new user."""
@@ -59,7 +62,6 @@ class PrivateTagsApiTests(TestCase):
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         self.assertEqual(res.data, serializer.data)
 
-
     def test_tags_limited_to_user(self):
         """Test list of tags is limited to authorized user."""
 
@@ -76,7 +78,6 @@ class PrivateTagsApiTests(TestCase):
         self.assertEqual(res.data[0]['name'], tag.name)
         self.assertEqual(res.data[0]['id'], tag.id)
 
-
     def test_delete_tag(self):
         """Test deleting a tag."""
         tag = Tag.objects.create(user=self.user, name='Breakfast')
@@ -87,7 +88,6 @@ class PrivateTagsApiTests(TestCase):
         self.assertEqual(res.status_code, status.HTTP_204_NO_CONTENT)
         tags = Tag.objects.filter(user=self.user)
         self.assertFalse(tags.exists())
-
 
     def test_filter_tags_assigned_to_recipes(self):
         """Test listing tags to those assigned to recipes."""

@@ -16,13 +16,10 @@ from recipe.serializers import IngredientSerializer
 
 INGREDIENTS_URL = reverse('recipe:ingredient-list')
 
-def detail_url(ingredient_id):
-    """Create and return an ingredient detail url."""
-    return reverse('recipe:ingredient-detail', args=[ingredient_id])
+url = reverse('recipe:ingredient-list')
 
 
-
-def create_user(email: 'test@example.com', password: 'testpass123'):
+def create_user(email='test@example.com', password='testpass123'):
     """Create and return a new user."""
     return get_user_model().objects.create_user(email=email, password=password)
 
@@ -31,6 +28,7 @@ def detail_url(ingredient_id):
     """Return ingredient detail URL."""
     return reverse('recipe:ingredient-detail', args=[ingredient_id])
 
+
 class PublicIngredientsApiTests(TestCase):
     """Test the publicly available ingredients API."""
 
@@ -38,17 +36,20 @@ class PublicIngredientsApiTests(TestCase):
         self.client = APIClient()
 
     def test_auth_required(self):
-            """Test auth is required to call API."""
-            res = self.client.get(INGREDIENTS_URL)
+        """Test auth is required to call API."""
+        res = self.client.get(INGREDIENTS_URL)
 
-            self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
 
 
 class PrivateIngredientsApiTests(TestCase):
     """Test the authenticated user ingredients API."""
 
     def setUp(self):
-        self.user = create_user(email='test@example.com', password='testpass123')
+        self.user = create_user(
+            email="test@example.com",
+            password="testpass123"
+        )
         self.client = APIClient()
         self.client.force_authenticate(self.user)
 
@@ -64,11 +65,11 @@ class PrivateIngredientsApiTests(TestCase):
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         self.assertEqual(res.data, serializer.data)
 
-
     def test_ingredients_limited_to_user(self):
         """Test that ingredients for the authenticated user are returned."""
         user2 = create_user(
-            email = 'user2@example.com', password = 'testpass123'
+            email='user2@example.com',
+            password='testpass123'
         )
         Ingredient.objects.create(user=user2, name='Vinegar')
         ingredient = Ingredient.objects.create(user=self.user, name='Tumeric')
@@ -93,7 +94,6 @@ class PrivateIngredientsApiTests(TestCase):
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         ingredient.refresh_from_db()
         self.assertEqual(ingredient.name, payload['name'])
-
 
     def test_delete_ingredient(self):
         """Test deleting an ingredient."""
@@ -124,7 +124,6 @@ class PrivateIngredientsApiTests(TestCase):
         s2 = IngredientSerializer(ing2)
         self.assertIn(s1.data, res.data)
         self.assertNotIn(s2.data, res.data)
-
 
     def test_filtered_ingredients_unique(self):
         """Test filtered ingredients returns a unique list."""

@@ -30,13 +30,14 @@ class UserSerializer(serializers.ModelSerializer):
             user.save()
             return user
 
-
     def validate_email(self, value):
         """Validate that the email is unique."""
         user_model = get_user_model()
         if user_model.objects.filter(email=value).exists():
-            raise serializers.ValidationError("A user with that email already exists.")
+            raise serializers.ValidationError
+            ("A user with that email already exists.")
         return value
+
 
 class AuthTokenSerializer(serializers.Serializer):
     """Serializer for the user authentication object."""
@@ -51,9 +52,9 @@ class AuthTokenSerializer(serializers.Serializer):
         email = attrs.get('email')
         password = attrs.get('password')
         user = authenticate(
-            request = self.context.get('request'),
-            username = email,
-            password = password,
+            request=self.context.get('request'),
+            username=email,
+            password=password,
         )
         if not user:
             msg = _('Unable to authenticate with provided credentials.')
